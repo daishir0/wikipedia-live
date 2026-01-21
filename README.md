@@ -1,36 +1,144 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Wikipedia Live
+
+Real-time visualization of Wikipedia edits happening around the world on an interactive 3D globe.
+
+![Wikipedia Live](https://img.shields.io/badge/Next.js-15-black) ![Three.js](https://img.shields.io/badge/Three.js-globe-green) ![License](https://img.shields.io/badge/license-MIT-blue)
+
+## Features
+
+- **Real-time Wikipedia Edits**: Streams live edits from Wikipedia using the Recent Changes API via Server-Sent Events (SSE)
+- **3D Globe Visualization**: Interactive globe powered by Three.js (react-globe.gl)
+- **Color-coded Languages**:
+  - Blue: English (en)
+  - Red: Japanese (ja)
+  - Yellow: Chinese (zh)
+  - White: Other languages
+  - Purple: Bot edits
+- **Edit Types**: Visual indicators for new articles, major edits, and bot edits
+- **Floating Titles**: Article titles drift from their geographic positions with glowing effects
+- **Statistics Panel**: Real-time stats including edits per minute, human vs bot ratio, language breakdown
+- **Filter Options**: Filter by language and hide bot edits
+
+## Tech Stack
+
+- **Framework**: Next.js 15 (App Router)
+- **3D Visualization**: Three.js, react-globe.gl
+- **State Management**: Zustand with Immer
+- **Styling**: Tailwind CSS
+- **Testing**: Playwright (E2E)
+- **Data Source**: Wikipedia Recent Changes API (EventStreams)
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+
+- npm or yarn
+
+### Installation
 
 ```bash
+# Clone the repository
+git clone https://github.com/yourusername/wikipedia-live.git
+cd wikipedia-live
+
+# Install dependencies
+npm install
+
+# Run development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3015](http://localhost:3015) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Build for Production
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm run start
+```
 
-## Learn More
+### Run Tests
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+# Install Playwright browsers (first time only)
+npx playwright install chromium
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Run E2E tests
+npm run test:e2e
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deployment
 
-## Deploy on Vercel
+### Using systemd (Linux)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Copy the example service file:
+   ```bash
+   sudo cp wikipedia-live.service.example /etc/systemd/system/wikipedia-live.service
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+2. Edit the service file with your paths:
+   ```bash
+   sudo nano /etc/systemd/system/wikipedia-live.service
+   ```
+
+3. Enable and start the service:
+   ```bash
+   sudo systemctl daemon-reload
+   sudo systemctl enable wikipedia-live
+   sudo systemctl start wikipedia-live
+   ```
+
+### Using Apache as Reverse Proxy
+
+1. Copy the example Apache config:
+   ```bash
+   sudo cp apache-wikipedia-live.conf.example /etc/httpd/conf.d/wikipedia-live.conf
+   ```
+
+2. Edit with your domain and SSL certificate paths
+
+3. Restart Apache:
+   ```bash
+   sudo systemctl restart httpd
+   ```
+
+## Project Structure
+
+```
+src/
+├── app/
+│   ├── api/
+│   │   └── wikipedia-stream/  # SSE endpoint for Wikipedia edits
+│   ├── page.tsx               # Main page component
+│   └── layout.tsx             # Root layout
+├── components/
+│   ├── GlobeVisualization.tsx # 3D globe with Three.js
+│   ├── FloatingTitles.tsx     # Animated article titles
+│   ├── UnifiedPanel.tsx       # Stats and filters panel
+│   ├── MenuButton.tsx         # Toggle button for panel
+│   └── EditDetailPopup.tsx    # Edit detail modal
+├── hooks/
+│   └── useWikipediaStream.ts  # SSE connection hook
+├── lib/
+│   └── store.ts               # Zustand store
+└── types/
+    └── index.ts               # TypeScript types
+```
+
+## How It Works
+
+1. **SSE Stream**: The app connects to Wikipedia's EventStreams API via a Next.js API route
+2. **Geolocation**: Each edit is assigned coordinates based on language (approximate geographic centers)
+3. **3D Rendering**: Edits appear as light pillars on the globe with particle effects
+4. **Animation**: Article titles float from their geographic positions and drift outward
+
+## License
+
+MIT License - feel free to use this project for your own purposes.
+
+## Acknowledgments
+
+- [Wikipedia](https://www.wikipedia.org/) for the open API
+- [react-globe.gl](https://github.com/vasturiano/react-globe.gl) for the globe visualization
+- [Three.js](https://threejs.org/) for 3D rendering

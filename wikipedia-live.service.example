@@ -1,0 +1,20 @@
+# Systemd service file for Wikipedia Live
+# Copy this file to /etc/systemd/system/wikipedia-live.service and modify as needed
+# Then run: sudo systemctl daemon-reload && sudo systemctl enable wikipedia-live && sudo systemctl start wikipedia-live
+
+[Unit]
+Description=Wikipedia Live - Real-time Global Edits Visualization
+After=network.target
+
+[Service]
+Type=simple
+User=your-username
+WorkingDirectory=/path/to/wikipedia-live/app
+ExecStart=/usr/bin/npm run start
+Restart=always
+RestartSec=10
+Environment=NODE_ENV=production
+Environment=PORT=3015
+
+[Install]
+WantedBy=multi-user.target

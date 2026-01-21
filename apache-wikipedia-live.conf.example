@@ -1,0 +1,41 @@
+# Apache configuration for Wikipedia Live
+# Copy this file to your Apache configuration directory and modify as needed
+# Example: /etc/httpd/conf.d/wikipedia-live.conf (Amazon Linux) or /etc/apache2/sites-available/ (Ubuntu)
+
+<VirtualHost *:443>
+    ServerName your-domain.example.com
+
+    # SSL Configuration (adjust paths to your SSL certificates)
+    SSLEngine on
+    SSLCertificateFile /path/to/your/fullchain.pem
+    SSLCertificateKeyFile /path/to/your/privkey.pem
+
+    # Proxy settings for Next.js
+    ProxyPreserveHost On
+    ProxyPass / http://localhost:3015/
+    ProxyPassReverse / http://localhost:3015/
+
+    # WebSocket support (for SSE streaming)
+    RewriteEngine On
+    RewriteCond %{HTTP:Upgrade} websocket [NC]
+    RewriteCond %{HTTP:Connection} upgrade [NC]
+    RewriteRule ^/?(.*) ws://localhost:3015/$1 [P,L]
+
+    # Security Headers
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-XSS-Protection "1; mode=block"
+
+    # Logging (adjust paths as needed)
+    ErrorLog /var/log/httpd/wikipedia-live-error.log
+    CustomLog /var/log/httpd/wikipedia-live-access.log combined
+</VirtualHost>
+
+<VirtualHost *:80>
+    ServerName your-domain.example.com
+
+    # Redirect HTTP to HTTPS
+    RewriteEngine On
+    RewriteCond %{HTTPS} off
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}$1 [R=301,L]
+</VirtualHost>
